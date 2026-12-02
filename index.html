@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ශ්‍රී ලංකා ජ්‍යොතිෂ්‍ය සහ හස්ත රේඛා මධ්‍යස්ථානය | Sri Lanka Jothishya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, #090d16 65%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    /* Traditional Sri Lankan 12-House Kotu Kendara Grid */
+    .kendara-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, minmax(78px, 1fr));
+      border: 2px solid #f59e0b;
+      background: rgba(15, 23, 42, 0.9);
+    }
+    .k-cell {
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .k-center {
+      grid-column: 2 / 4;
+      grid-row: 2 / 4;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.12), transparent);
+      padding: 12px;
+      text-align: center;
+    }
+    .k-num {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .palm-line {
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .palm-line:hover {
+      filter: drop-shadow(0 0 8px #fbbf24);
+      stroke-width: 5;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 border-b border-amber-500/20 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-amber-500/20">
+          ☸
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold gold-text leading-tight" data-i18n="appTitle">ශ්‍රී ලංකා ජ්‍යොතිෂ්‍ය මධ්‍යස්ථානය</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400" data-i18n="appSubtitle">කේන්දර • හස්ත රේඛා • සුබ වේලාවන් • පොරොන්දම්</p>
+        </div>
+      </div>
+
+      <!-- Language Switcher -->
+      <div class="flex items-center bg-slate-900 border border-amber-500/30 rounded-full p-1">
+        <button id="btn-si" onclick="setLang('si')" class="px-3 py-1 rounded-full text-xs font-semibold transition tab-active">සිංහල</button>
+        <button id="btn-en" onclick="setLang('en')" class="px-3 py-1 rounded-full text-xs font-semibold text-slate-300 transition">English</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-6xl mx-auto px-4 pt-5">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
+      <button onclick="switchTab('kendara')" id="tab-kendara" class="nav-btn tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>🪐</span> <span data-i18n="navKendara">කොටු කේන්දරය</span>
+      </button>
+      <button onclick="switchTab('welawa')" id="tab-welawa" class="nav-btn text-slate-300 hover:bg-slate-800/70 py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>⏳</span> <span data-i18n="navWelawa">සුබ වේලාවන්</span>
+      </button>
+      <button onclick="switchTab('hastha')" id="tab-hastha" class="nav-btn text-slate-300 hover:bg-slate-800/70 py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>✋</span> <span data-i18n="navHastha">හස්ත රේඛා</span>
+      </button>
+      <button onclick="switchTab('porondam')" id="tab-porondam" class="nav-btn text-slate-300 hover:bg-slate-800/70 py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>💍</span> <span data-i18n="navPorondam">පොරොන්දම්</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- SECTION 1: KENDARA (HOROSCOPE) -->
+    <section id="sec-kendara" class="tab-section space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <h2 class="text-lg sm:text-xl font-bold text-amber-400 mb-1" data-i18n="kendaraTitle">ජන්ම පත්‍රය සහ කොටු කේන්දර පරීක්ෂාව</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mb-5" data-i18n="kendaraDesc">ඔබේ උපන් දිනය, වේලාව සහ නගරය ඇතුළත් කර ලග්නය, නැකත සහ ග්‍රහ පිහිටීම් ලබා ගන්න.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5" data-i18n="lblName">නම (විකල්ප)</label>
+            <input type="text" id="k-name" placeholder="උදා: කසුන් පෙරේරා" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5" data-i18n="lblDob">උපන් දිනය</label>
+            <input type="date" id="k-date" value="1996-05-15" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5" data-i18n="lblTob">උපන් වේලාව</label>
+            <input type="time" id="k-time" value="08:30" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5" data-i18n="lblCity">උපන් නගරය</label>
+            <select id="k-city" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none">
+              <option value="79.8612">Colombo (කොළඹ)</option>
+              <option value="80.6337">Kandy (මහනුවර)</option>
+              <option value="80.2210">Galle (ගාල්ල)</option>
+              <option value="80.3763">Kurunegala (කුරුණෑගල)</option>
+              <option value="80.5469">Matara (මාතර)</option>
+              <option value="80.4037">Anuradhapura (අනුරාධපුරය)</option>
+              <option value="80.0255">Jaffna (යාපනය)</option>
+              <option value="81.0550">Badulla (බදුල්ල)</option>
+              <option value="80.3992">Ratnapura (රත්නපුර)</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="generateKendara()" class="mt-5 w-full sm:w-auto gold-gradient text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition" data-i18n="btnGenKendara">
+          කේන්දරය සාදන්න ✨
+        </button>
+      </div>
+
+      <!-- Kendara Output -->
+      <div id="kendara-result" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 12 House Chart -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-amber-300 text-sm sm:text-base" data-i18n="chartHeading">ලග්න කුණ්ඩලිය (කොටු 12 සටහන)</h3>
+            <span id="badge-lagna" class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full">මේෂ ලග්නය</span>
+          </div>
+
+          <!-- Traditional South Indian / Sri Lankan Square Chart -->
+          <div class="kendara-grid rounded-lg overflow-hidden text-xs sm:text-sm" id="kotu-grid">
+            <!-- Row 1: Houses 12, 1, 2, 3 -->
+            <div class="k-cell" id="house-12"><span class="k-num">12</span><div class="planets font-semibold text-amber-200"></div></div>
+            <div class="k-cell bg-amber-500/10" id="house-1"><span class="k-num">1 (ලග්න)</span><div class="planets font-bold text-amber-400"></div></div>
+            <div class="k-cell" id="house-2"><span class="k-num">2</span><div class="planets font-semibold text-amber-200"></div></div>
+            <div class="k-cell" id="house-3"><span class="k-num">3</span><div class="planets font-semibold text-amber-200"></div></div>
+
+            <!-- Row 2: House 11, Center, House 4 -->
+            <div class="k-cell" id="house-11"><span class="k-num">11</span><div class="planets font-semibold text-amber-200"></div></div>
+            <div class="k-center">
+              <div class="text-amber-400 font-bold text-sm sm:text-base" id="center-name">ජන්ම පත්‍රය</div>
+              <div class="text-xs text-slate-300 mt-1" id="center-dob">1996-05-15 | 08:30</div>
+              <div class="text-[11px] text-amber-200/80 mt-1" id="center-nakshatra">නැකත: රෙහෙණ</div>
+            </div>
+            <div class="k-cell" id="house-4"><span class="k-num">4</span><div class="planets font-semibold text-amber-200"></div></div>
+
+            <!-- Row 3: House 10, (Center spans), House 5 -->
+            <div class="k-cell" id="house-10"><span class="k-num">10</span><div class="planets font-semibold text-amber-200"></div></div>
+            <div class="k-cell" id="house-5"><span class="k-num">5</span><div class="planets font-semibold text-amber-200"></div></div>
+
+            <!-- Row 4: Houses 9, 8, 7, 6 -->
+            <div class="k-cell" id="house-9"><span class="k-num">9</span><div class="planets font-semibold text-amber-200"></div></div>
+            <div class="k-cell" id="house-8"><span class="k-num">8</span><div class="planets font-semibold text-amber-200"></div></div>
+            <div class="k-cell" id="house-7"><span class="k-num">7</span><div class="planets font-semibold text-amber-200"></div></div>
+            <div class="k-cell" id="house-6"><span class="k-num">6</span><div class="planets font-semibold text-amber-200"></div></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-3" data-i18n="planetLegend">ර - රවි | ච - චන්ද්‍ර | කු - කුජ | බු - බුධ | ගු - ගුරු | ශු - ශුක්‍ර | ශ - ශනි | රා - රාහු | කේ - කේතු</p>
+        </div>
+
+        <!-- Lagna Palapala & Details -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="font-bold text-amber-300 text-base mb-3" data-i18n="palapalaHeading">ලග්න සහ නැකැත් විස්තරය</h3>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                <div class="text-[11px] text-slate-400" data-i18n="lblLagna">උපන් ලග්නය</div>
+                <div class="text-sm font-bold text-amber-400 mt-0.5" id="res-lagna">-</div>
+              </div>
+              <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                <div class="text-[11px] text-slate-400" data-i18n="lblNakshatra">උපන් නැකත</div>
+                <div class="text-sm font-bold text-emerald-400 mt-0.5" id="res-nakshatra">-</div>
+              </div>
+              <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                <div class="text-[11px] text-slate-400" data-i18n="lblGem">වාසනාවන්ත මැණික</div>
+                <div class="text-sm font-bold text-sky-400 mt-0.5" id="res-gem">-</div>
+              </div>
+              <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                <div class="text-[11px] text-slate-400" data-i18n="lblLuckyDay">සුබ දවස සහ අංකය</div>
+                <div class="text-sm font-bold text-purple-400 mt-0.5" id="res-lucky">-</div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/70 border border-amber-500/20 rounded-xl p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5" data-i18n="lblTraits">ගතිගුණ සහ පලාපල</h4>
+              <p id="res-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80" data-i18n="kendaraNote">
+            * සටහන: මෙය ලාහිරි අයනාංශය (Lahiri Ayanamsa) පදනම් කරගත් ගණනය කිරීමකි. විවාහ හෝ විශේෂ කටයුතු සඳහා ප්‍රවීණ ජ්‍යොතිෂ්‍යවේදියෙකු ලවා සූක්ෂම කේන්දර පරීක්ෂාවක් කරගන්න.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SUBHA WELAWA & PANCHANGA -->
+    <section id="sec-welawa" class="tab-section hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-amber-400" data-i18n="welawaTitle">දෛනික පංචාංගය සහ සුබ වේලාවන්</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="welawaDesc">රාහු කාලය, මරු සිටින දිශාව සහ සුබ මුහුර්ත පරීක්ෂා කරන්න.</p>
+          </div>
+          <div>
+            <input type="date" id="w-date" onchange="updateWelawa()" class="bg-slate-900 border border-amber-500/40 rounded-xl px-3.5 py-2 text-sm text-amber-200 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Panchanga Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-rose-950/30 border border-rose-500/30 rounded-2xl p-4">
+            <div class="text-xs text-rose-300 font-semibold" data-i18n="lblRahuDay">රාහු කාලය (දිවා)</div>
+            <div class="text-lg font-bold text-rose-400 mt-1" id="w-rahu-day">07:30 - 09:00 AM</div>
+            <div class="text-[11px] text-slate-400 mt-1" data-i18n="rahuSub">සුබ කටයුතු ආරම්භයට අසුබයි</div>
+          </div>
+
+          <div class="bg-indigo-950/30 border border-indigo-500/30 rounded-2xl p-4">
+            <div class="text-xs text-indigo-300 font-semibold" data-i18n="lblRahuNight">රාහු කාලය (රාත්‍රී)</div>
+            <div class="text-lg font-bold text-indigo-400 mt-1" id="w-rahu-night">07:30 - 09:00 PM</div>
+            <div class="text-[11px] text-slate-400 mt-1" data-i18n="rahuNightSub">රාත්‍රී ගමන් බිමන් සඳහා සැලකිලිමත් වන්න</div>
+          </div>
+
+          <div class="bg-amber-950/30 border border-amber-500/30 rounded-2xl p-4">
+            <div class="text-xs text-amber-300 font-semibold" data-i18n="lblMaru">මරු සිටින දිශාව / සුබ දිශාව</div>
+            <div class="text-sm font-bold text-amber-400 mt-1" id="w-directions">මරු: වයඹ | සුබ: නැගෙනහිර</div>
+            <div class="text-[11px] text-slate-400 mt-1" data-i18n="dirSub">ගමන් පිටත්වීමේදී සුබ දිශාව බලන්න</div>
+          </div>
+
+          <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4">
+            <div class="text-xs text-emerald-300 font-semibold" data-i18n="lblAbhijit">අභිජිත් සුබ මුහුර්තය</div>
+            <div class="text-lg font-bold text-emerald-400 mt-1">11:48 AM - 12:36 PM</div>
+            <div class="text-[11px] text-slate-400 mt-1" data-i18n="abhijitSub">සියලු සුබ වැඩ සඳහා ඉතා යහපත්</div>
+          </div>
+        </div>
+
+        <!-- Task Auspicious Finder -->
+        <div class="mt-6 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-bold text-amber-300 mb-3" data-i18n="taskFinderTitle">කාර්යය අනුව සුබ වේලාවන්</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1.5" data-i18n="lblSelectTask">ඔබ ආරම්භ කිරීමට බලාපොරොත්තු වන කාර්යය තෝරන්න</label>
+              <select id="w-task" onchange="updateTaskAdvice()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none">
+                <option value="business">ව්‍යාපාර කටයුතු / ගනුදෙනු (Business & Finance)</option>
+                <option value="travel">දුර ගමන් පිටත්වීම (Travel & Journey)</option>
+                <option value="house">නිවාස ඉදිකිරීම් / මුල්ගල් තැබීම (House Construction)</option>
+                <option value="education">අධ්‍යාපන කටයුතු / විභාග (Education & Exams)</option>
+              </select>
+            </div>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-center">
+              <span class="text-[11px] text-amber-300 block" data-i18n="lblBestSlot">සුදුසුම වේලාව</span>
+              <span id="w-best-slot" class="text-sm font-bold text-amber-400">පෙ.ව. 09:12 - 10:45</span>
+            </div>
+          </div>
+          <p id="w-task-tip" class="text-xs text-slate-300 mt-3 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HASTHA REKHA (PALMISTRY) -->
+    <section id="sec-hastha" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Palm Diagram -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5">
+          <h2 class="text-lg font-bold text-amber-400 mb-1" data-i18n="hasthaTitle">හස්ත රේඛා ශාස්ත්‍රය (අත්ල පරීක්ෂාව)</h2>
+          <p class="text-xs text-slate-400 mb-4" data-i18n="hasthaDesc">පහත අත්ලේ ඇති ප්‍රධාන රේඛා මත Click කර ඒවායේ පලාපල කියවන්න, නැතහොත් ඔබේ අත්ලේ ඡායාරූපයක් උඩුගත කරන්න.</p>
+
+          <!-- Upload Palm Photo Option -->
+          <div class="mb-4 flex items-center justify-between gap-2 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+            <label class="text-xs text-amber-300 cursor-pointer flex items-center gap-2 font-medium">
+              <span>📷</span> <span data-i18n="uploadPalm">ඔබේ අත්ලේ ඡායාරූපයක් එක් කරන්න</span>
+              <input type="file" accept="image/*" onchange="previewPalm(event)" class="hidden">
+            </label>
+            <button onclick="resetPalmImg()" id="btn-reset-palm" class="hidden text-[11px] text-rose-400 hover:underline">Reset</button>
+          </div>
+
+          <div class="relative w-full max-w-xs mx-auto bg-slate-900/80 rounded-2xl border border-amber-500/25 p-4 flex items-center justify-center overflow-hidden">
+            <img id="palm-photo" class="hidden absolute inset-0 w-full h-full object-cover opacity-55" alt="Palm Preview">
+            
+            <!-- Interactive SVG Palm -->
+            <svg viewBox="0 0 300 360" class="w-full h-auto relative z-10">
+              <!-- Hand Outline -->
+              <path d="M95,330 L85,220 C65,205 40,175 45,155 C50,140 70,155 88,175 L88,85 C88,70 108,70 108,85 L108,150 L118,55 C118,40 140,40 140,55 L140,145 L154,48 C154,33 176,33 176,48 L174,148 L190,72 C190,58 210,60 208,75 L198,175 C215,195 215,245 195,330 Z"
+                    fill="rgba(251, 191, 36, 0.08)" stroke="#f59e0b" stroke-width="2.5"/>
+              
+              <!-- Heart Line (හෘදය රේඛාව) -->
+              <path onclick="selectPalmLine('heart')" class="palm-line" d="M196,165 Q155,172 112,148" fill="none" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/>
+              
+              <!-- Head Line (ශීර්ෂ රේඛාව) -->
+              <path onclick="selectPalmLine('head')" class="palm-line" d="M104,182 Q150,192 195,212" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+              
+              <!-- Life Line (ජීවන රේඛාව) -->
+              <path onclick="selectPalmLine('life')" class="palm-line" d="M106,184 Q145,225 132,305" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+              
+              <!-- Fate Line (දෛව රේඛාව) -->
+              <path onclick="selectPalmLine('fate')" class="palm-line" d="M156,308 L160,152" fill="none" stroke="#eab308" stroke-width="3" stroke-dasharray="6,3" stroke-linecap="round"/>
+
+              <!-- Labels -->
+              <text x="145" y="142" fill="#fda4af" font-size="10" font-weight="bold">හෘදය (Heart)</text>
+              <text x="148" y="185" fill="#7dd3fc" font-size="10" font-weight="bold">ශීර්ෂ (Head)</text>
+              <text x="92" y="255" fill="#6ee7b7" font-size="10" font-weight="bold">ජීවන (Life)</text>
+              <text x="165" y="275" fill="#fde047" font-size="10" font-weight="bold">දෛව (Fate)</text>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+            <button onclick="selectPalmLine('life')" class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs py-1.5 rounded-lg font-medium" data-i18n="lineLife">ජීවන රේඛාව</button>
+            <button onclick="selectPalmLine('head')" class="bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs py-1.5 rounded-lg font-medium" data-i18n="lineHead">ශීර්ෂ රේඛාව</button>
+            <button onclick="selectPalmLine('heart')" class="bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs py-1.5 rounded-lg font-medium" data-i18n="lineHeart">හෘදය රේඛාව</button>
+            <button onclick="selectPalmLine('fate')" class="bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs py-1.5 rounded-lg font-medium" data-i18n="lineFate">දෛව රේඛාව</button>
+          </div>
+        </div>
+
+        <!-- Palmistry Reading Panel -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-amber-400 font-bold" data-i18n="samudrikaTag">සාමුද්‍රිකා ශාස්ත්‍ර විග්‍රහය</span>
+            <h3 id="palm-detail-title" class="text-lg font-bold text-white mt-1">ජීවන රේඛාව (Life Line)</h3>
+            <p id="palm-detail-desc" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+              මහපට ඇඟිල්ල සහ දබර ඇඟිල්ල අතරින් ආරම්භ වී මැණික් කටුව දෙසට විහිදෙන මෙම රේඛාව මගින් ශරීර සෞඛ්‍යය, ජීව ශක්තිය සහ ජීවිතයේ සිදුවන ප්‍රධාන වෙනස්කම් පෙන්නුම් කරයි. පැහැදිලි, ගැඹුරු සහ නොකැඩුණු ජීවන රේඛාවක් තිබීම නිරෝගී දිවියකට සුබ ලකුණකි.
+            </p>
+          </div>
+
+          <!-- Quick Self-Check Analyzer -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
+            <h4 class="text-xs font-bold text-amber-300" data-i18n="selfCheckTitle">ඔබේ අත්ලේ ලක්ෂණ අනුව ක්ෂණික පලාපල බලන්න</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1" data-i18n="lblPalmShape">අත්ලේ හැඩය</label>
+                <select id="p-shape" onchange="analyzePalmSelf()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+                  <option value="earth">පෘථිවි අත්ල (සමචතුරස්‍ර / කෙටි ඇඟිලි)</option>
+                  <option value="air">වායු අත්ල (සමචතුරස්‍ර / දිගු ඇඟිලි)</option>
+                  <option value="fire">තේජෝ අත්ල (දිගටි අත්ල / කෙටි ඇඟිලි)</option>
+                  <option value="water">ආපෝ අත්ල (දිගටි අත්ල / දිගු ඇඟිලි)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1" data-i18n="lblSpecialMark">විශේෂ සලකුණු</label>
+                <select id="p-mark" onchange="analyzePalmSelf()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+                  <option value="m">අත්ල මැද 'M' අකුරක හැඩය</option>
+                  <option value="triangle">ත්‍රිකෝණ සලකුණ (Triangle)</option>
+                  <option value="star">තරු සලකුණ (Star on Sun Mount)</option>
+                  <option value="fish">මත්ස්‍ය සලකුණ (Fish Sign)</option>
+                </select>
+              </div>
+            </div>
+            <p id="p-self-result" class="text-xs text-emerald-300 bg-emerald-950/30 border border-emerald-500/20 p-3 rounded-lg leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PORONDAM (COMPATIBILITY) -->
+    <section id="sec-porondam" class="tab-section hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <h2 class="text-lg sm:text-xl font-bold text-amber-400 mb-1" data-i18n="porondamTitle">විවාහ පොරොන්දම් පරීක්ෂාව</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mb-5" data-i18n="porondamDesc">මනාලයාගේ සහ මනාලියගේ උපන් නැකැත් තෝරා පොරොන්දම් ගැලපීම පරීක්ෂා කරන්න.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <label class="block text-xs font-bold text-sky-400 mb-2" data-i18n="lblGroom">මනාලයාගේ උපන් නැකත (Groom)</label>
+            <select id="p-groom" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none"></select>
+          </div>
+          <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <label class="block text-xs font-bold text-rose-400 mb-2" data-i18n="lblBride">මනාලියගේ උපන් නැකත (Bride)</label>
+            <select id="p-bride" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none"></select>
+          </div>
+        </div>
+
+        <button onclick="checkPorondam()" class="mt-5 w-full sm:w-auto gold-gradient text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm shadow-lg shadow-amber-500/20" data-i18n="btnCheckPorondam">
+          පොරොන්දම් පරීක්ෂා කරන්න 💍
+        </button>
+
+        <!-- Porondam Result -->
+        <div id="porondam-output" class="mt-6 bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-xs text-slate-400" data-i18n="lblMatchScore">සමස්ත පොරොන්දම් ගැලපීම</span>
+              <div class="text-2xl sm:text-3xl font-bold text-amber-400 mt-0.5" id="porondam-score">75% (ඉතා සුබයි)</div>
+            </div>
+            <div class="text-xs text-slate-300 max-w-md" id="porondam-summary"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4" id="porondam-factors"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-slate-500 border-t border-slate-900 mt-10">
+    <p data-i18n="footerText">ශ්‍රී ලංකා සාම්ප්‍රදායික ජ්‍යොතිෂ්‍ය සහ හස්ත රේඛා මධ්‍යස්ථානය • සියලු හිමිකම් ඇවිරිණි</p>
+  </footer>
+
+  <script>
+    let currentLang = 'si';
+
+    const i18n = {
+      si: {
+        appTitle: "ශ්‍රී ලංකා ජ්‍යොතිෂ්‍ය මධ්‍යස්ථානය",
+        appSubtitle: "කේන්දර • හස්ත රේඛා • සුබ වේලාවන් • පොරොන්දම්",
+        navKendara: "කොටු කේන්දරය",
+        navWelawa: "සුබ වේලාවන්",
+        navHastha: "හස්ත රේඛා",
+        navPorondam: "පොරොන්දම්",
+        kendaraTitle: "ජන්ම පත්‍රය සහ කොටු කේන්දර පරීක්ෂාව",
+        kendaraDesc: "ඔබේ උපන් දිනය, වේලාව සහ නගරය ඇතුළත් කර ලග්නය, නැකත සහ ග්‍රහ පිහිටීම් ලබා ගන්න.",
+        lblName: "නම (විකල්ප)",
+        lblDob: "උපන් දිනය",
+        lblTob: "උපන් වේලාව",
+        lblCity: "උපන් නගරය",
+        btnGenKendara: "කේන්දරය සාදන්න ✨",
+        chartHeading: "ලග්න කුණ්ඩලිය (කොටු 12 සටහන)",
+        planetLegend: "ර - රවි | ච - චන්ද්‍ර | කු - කුජ | බු - බුධ | ගු - ගුරු | ශු - ශුක්‍ර | ශ - ශනි | රා - රාහු | කේ - කේතු",
+        palapalaHeading: "ලග්න සහ නැකැත් විස්තරය",
+        lblLagna: "උපන් ලග්නය",
+        lblNakshatra: "උපන් නැකත",
+        lblGem: "වාසනාවන්ත මැණික",
+        lblLuckyDay: "සුබ දවස සහ අංකය",
+        lblTraits: "ගතිගුණ සහ පලාපල",
+        kendaraNote: "* සටහන: මෙය ලාහිරි අයනාංශය (Lahiri Ayanamsa) පදනම් කරගත් ගණනය කිරීමකි. විවාහ හෝ විශේෂ කටයුතු සඳහා ප්‍රවීණ ජ්‍යොතිෂ්‍යවේදියෙකු ලවා සූක්ෂම කේන්දර පරීක්ෂාවක් කරගන්න.",
+        welawaTitle: "දෛනික පංචාංගය සහ සුබ වේලාවන්",
+        welawaDesc: "රාහු කාලය, මරු සිටින දිශාව සහ සුබ මුහුර්ත පරීක්ෂා කරන්න.",
+        lblRahuDay: "රාහු කාලය (දිවා)",
+        rahuSub: "සුබ කටයුතු ආරම්භයට අසුබයි",
+        lblRahuNight: "රාහු කාලය (රාත්‍රී)",
+        rahuNightSub: "රාත්‍රී ගමන් බිමන් සඳහා සැලකිලිමත් වන්න",
+        lblMaru: "මරු සිටින දිශාව / සුබ දිශාව",
+        dirSub: "ගමන් පිටත්වීමේදී සුබ දිශාව බලන්න",
+        lblAbhijit: "අභිජිත් සුබ මුහුර්තය",
+        abhijitSub: "සියලු සුබ වැඩ සඳහා ඉතා යහපත්",
+        taskFinderTitle: "කාර්යය අනුව සුබ වේලාවන්",
+        lblSelectTask: "ඔබ ආරම්භ කිරීමට බලාපොරොත්තු වන කාර්යය තෝරන්න",
+        lblBestSlot: "සුදුසුම වේලාව",
+        hasthaTitle: "හස්ත රේඛා ශාස්ත්‍රය (අත්ල පරීක්ෂාව)",
+        hasthaDesc: "පහත අත්ලේ ඇති ප්‍රධාන රේඛා මත Click කර ඒවායේ පලාපල කියවන්න, නැතහොත් ඔබේ අත්ලේ ඡායාරූපයක් උඩුගත කරන්න.",
+        uploadPalm: "ඔබේ අත්ලේ ඡායාරූපයක් එක් කරන්න",
+        lineLife: "ජීවන රේඛාව",
+        lineHead: "ශීර්ෂ රේඛාව",
+        lineHeart: "හෘදය රේඛාව",
+        lineFate: "දෛව රේඛාව",
+        samudrikaTag: "සාමුද්‍රිකා ශාස්ත්‍ර විග්‍රහය",
+        selfCheckTitle: "ඔබේ අත්ලේ ලක්ෂණ අනුව ක්ෂණික පලාපල බලන්න",
+        lblPalmShape: "අත්ලේ හැඩය",
+        lblSpecialMark: "විශේෂ සලකුණු",
+        porondamTitle: "විවාහ පොරොන්දම් පරීක්ෂාව",
+        porondamDesc: "මනාලයාගේ සහ මනාලියගේ උපන් නැකැත් තෝරා පොරොන්දම් ගැලපීම පරීක්ෂා කරන්න.",
+        lblGroom: "මනාලයාගේ උපන් නැකත (Groom)",
+        lblBride: "මනාලියගේ උපන් නැකත (Bride)",
+        btnCheckPorondam: "පොරොන්දම් පරීක්ෂා කරන්න 💍",
+        lblMatchScore: "සමස්ත පොරොන්දම් ගැලපීම",
+        footerText: "ශ්‍රී ලංකා සාම්ප්‍රදායික ජ්‍යොතිෂ්‍ය සහ හස්ත රේඛා මධ්‍යස්ථානය • සියලු හිමිකම් ඇවිරිණි"
+      },
+      en: {
+        appTitle: "Sri Lanka Jothishya & Palmistry",
+        appSubtitle: "Horoscope • Palmistry • Auspicious Time • Porondam",
+        navKendara: "Kotu Kendara",
+        navWelawa: "Subha Welawa",
+        navHastha: "Hastha Rekha",
+        navPorondam: "Porondam",
+        kendaraTitle: "Birth Chart & Sri Lankan Kotu Kendara",
+        kendaraDesc: "Enter your birth date, time, and city to generate your Lagna, Nakshatra, and 12-house planetary chart.",
+        lblName: "Name (Optional)",
+        lblDob: "Date of Birth",
+        lblTob: "Time of Birth",
+        lblCity: "Birth City",
+        btnGenKendara: "Generate Kendara ✨",
+        chartHeading: "Lagna Kundaliya (12-House Chart)",
+        planetLegend: "ර-Sun | ච-Moon | කු-Mars | බු-Mercury | ගු-Jupiter | ශු-Venus | ශ-Saturn | රා-Rahu | කේ-Ketu",
+        palapalaHeading: "Lagna & Nakshatra Insights",
+        lblLagna: "Ascendant (Lagna)",
+        lblNakshatra: "Birth Star (Nakshatra)",
+        lblGem: "Lucky Gemstone",
+        lblLuckyDay: "Lucky Day & Number",
+        lblTraits: "Personality & Predictions",
+        kendaraNote: "* Note: Calculated using Lahiri Ayanamsa. Consult a traditional Sri Lankan astrologer for detailed marriage or muhurta readings.",
+        welawaTitle: "Daily Panchanga & Auspicious Times",
+        welawaDesc: "Check daily Rahu Kalaya, Maru direction, and auspicious muhurta timings.",
+        lblRahuDay: "Rahu Kalaya (Day)",
+        rahuSub: "Avoid starting new ventures",
+        lblRahuNight: "Rahu Kalaya (Night)",
+        rahuNightSub: "Exercise caution during night travel",
+        lblMaru: "Maru Direction / Lucky Direction",
+        dirSub: "Face the lucky direction when departing",
+        lblAbhijit: "Abhijit Muhurta",
+        abhijitSub: "Universally auspicious midday window",
+        taskFinderTitle: "Auspicious Time by Activity",
+        lblSelectTask: "Select the activity you plan to start",
+        lblBestSlot: "Recommended Window",
+        hasthaTitle: "Hastha Rekha Shasthraya (Palmistry)",
+        hasthaDesc: "Click on the major palm lines below to read their meanings, or upload a photo of your own palm.",
+        uploadPalm: "Upload Your Palm Photo",
+        lineLife: "Life Line",
+        lineHead: "Head Line",
+        lineHeart: "Heart Line",
+        lineFate: "Fate Line",
+        samudrikaTag: "Samudrika Shastra Analysis",
+        selfCheckTitle: "Instant Palm Feature Analyzer",
+        lblPalmShape: "Palm Shape",
+        lblSpecialMark: "Special Markings",
+        porondamTitle: "Marriage Porondam Compatibility",
+        porondamDesc: "Select the Groom's and Bride's birth Nakshatras to evaluate traditional compatibility.",
+        lblGroom: "Groom's Birth Nakshatra",
+        lblBride: "Bride's Birth Nakshatra",
+        btnCheckPorondam: "Check Porondam 💍",
+        lblMatchScore: "Overall Compatibility Score",
+        footerText: "Sri Lanka Traditional Jothishya & Palmistry Hub • All Rights Reserved"
+      }
+    };
+
+    const lagnas = [
+      { si: "මේෂ (Aries)", en: "Aries (Mesha)", gemSi: "රතු කොරල් (Red Coral)", gemEn: "Red Coral", luckySi: "අඟහරුවාදා | අංක 9", luckyEn: "Tuesday | No. 9", descSi: "ධෛර්යවන්ත, නායකත්ව ගුණාංග සහිත, ස්වාධීනව තීරණ ගන්නා අයෙකි. අභියෝග වලට නොබියව මුහුණ දෙයි.", descEn: "Courageous, natural leader, and decisive. Faces challenges head-on with strong determination." },
+      { si: "වෘෂභ (Taurus)", en: "Taurus (Vrishabha)", gemSi: "දියමන්ති / සුදු නිල්", gemEn: "Diamond / White Sapphire", luckySi: "සිකුරාදා | අංක 6", luckyEn: "Friday | No. 6", descSi: "ඉවසිලිවන්ත, කලාවට සහ සුන්දරත්වයට ලැදි, ධනය ඉපයීමට දක්ෂ, විශ්වාසවන්ත පුද්ගලයෙකි.", descEn: "Patient, artistic, reliable, and skilled at building long-term financial stability." },
+      { si: "මිථුන (Gemini)", en: "Gemini (Mithuna)", gemSi: "පච්ච (Emerald)", gemEn: "Emerald", luckySi: "බදාදා | අංක 5", luckyEn: "Wednesday | No. 5", descSi: "බුද්ධිමත්, සන්නිවේදනයට දක්ෂ, නව දේ ඉගෙනීමට ආශා කරන මිත්‍රශීලී චරිතයකි.", descEn: "Intelligent, communicative, adaptable, and curious with strong analytical skills." },
+      { si: "කටක (Cancer)", en: "Cancer (Kataka)", gemSi: "මුතු (Pearl)", gemEn: "Natural Pearl", luckySi: "සඳුදා | අංක 2", luckyEn: "Monday | No. 2", descSi: "සංවේදී, පවුලට ඉතා ලැදි, අන් අයට උදව් කිරීමට කැමති කරුණාවන්ත හදවතක් ඇති අයෙකි.", descEn: "Compassionate, deeply devoted to family, intuitive, and protective of loved ones." },
+      { si: "සිංහ (Leo)", en: "Leo (Simha)", gemSi: "පද්මරාග (Ruby)", gemEn: "Ruby", luckySi: "ඉරිදා | අංක 1", luckyEn: "Sunday | No. 1", descSi: "අභිමානවත්, පරිපාලනයට දක්ෂ, ත්‍යාගශීලී සහ සමාජයේ කැපී පෙනෙන නායකයෙකි.", descEn: "Dignified, generous, charismatic, and naturally suited for leadership and authority." },
+      { si: "කන්‍යා (Virgo)", en: "Virgo (Kanya)", gemSi: "පච්ච (Emerald)", gemEn: "Emerald", luckySi: "බදාදා | අංක 5", luckyEn: "Wednesday | No. 5", descSi: "සූක්ෂම බුද්ධියක් ඇති, පිළිවෙලට වැඩ කරන, වගකීම් සහගත සහ ප්‍රායෝගික අයෙකි.", descEn: "Detail-oriented, analytical, organized, and practical in solving complex problems." },
+      { si: "තුලා (Libra)", en: "Libra (Thula)", gemSi: "සුදු නිල් (White Sapphire)", gemEn: "White Sapphire", luckySi: "සිකුරාදා | අංක 6", luckyEn: "Friday | No. 6", descSi: "සාධාරණ, සාමකාමී, සමාජශීලී සහ සෑම දෙයක්ම සමබරව දකින ප්‍රියමනාප චරිතයකි.", descEn: "Diplomatic, fair-minded, charming, and seeks harmony in relationships and work." },
+      { si: "වෘශ්චික (Scorpio)", en: "Scorpio (Vrishchika)", gemSi: "රතු කොරල් (Red Coral)", gemEn: "Red Coral", luckySi: "අඟහරුවාදා | අංක 9", luckyEn: "Tuesday | No. 9", descSi: "ගැඹුරු චින්තනයක් ඇති, රහස් රකින, අධිෂ්ඨානශීලී සහ ඕනෑම බාධකයක් ජයගන්නා අයෙකි.", descEn: "Intense, perceptive, resilient, and fiercely determined to achieve set goals." },
+      { si: "ධනු (Sagittarius)", en: "Sagittarius (Dhanu)", gemSi: "පුෂ්පරාග (Yellow Sapphire)", gemEn: "Yellow Sapphire", luckySi: "බ්‍රහස්පතින්දා | අංක 3", luckyEn: "Thursday | No. 3", descSi: "ධාර්මික, සත්‍යගරුක, උසස් අධ්‍යාපනයට සහ සංචාරයට ප්‍රිය කරන දූරදර්ශී අයෙකි.", descEn: "Philosophical, honest, optimistic, and drawn to higher knowledge and travel." },
+      { si: "මකර (Capricorn)", en: "Capricorn (Makara)", gemSi: "කාක නිල් (Blue Sapphire)", gemEn: "Blue Sapphire", luckySi: "සෙනසුරාදා | අංක 8", luckyEn: "Saturday | No. 8", descSi: "කැපවීමෙන් වැඩ කරන, ඉලක්ක ජයගන්නා, පරිණත බුද්ධියක් සහිත ශක්තිමත් පුද්ගලයෙකි.", descEn: "Disciplined, ambitious, patient, and achieves steady success through hard work." },
+      { si: "කුම්භ (Aquarius)", en: "Aquarius (Kumbha)", gemSi: "කාක නිල් (Blue Sapphire)", gemEn: "Blue Sapphire", luckySi: "සෙනසුරාදා | අංක 8", luckyEn: "Saturday | No. 8", descSi: "නව නිර්මාණශීලී අදහස් ඇති, මානව හිතවාදී සහ ස්වාධීනව සිතන බුද්ධිමතෙකි.", descEn: "Innovative, humanitarian, independent thinker with progressive ideas." },
+      { si: "මීන (Pisces)", en: "Pisces (Meena)", gemSi: "පුෂ්පරාග (Yellow Sapphire)", gemEn: "Yellow Sapphire", luckySi: "බ්‍රහස්පතින්දා | අංක 3", luckyEn: "Thursday | No. 3", descSi: "කරුණාවන්ත, ආධ්‍යාත්මික නැඹුරුවක් ඇති, නිර්මාණශීලී සහ අන් අයගේ දුක හඳුනන අයෙකි.", descEn: "Empathetic, imaginative, spiritual, and deeply intuitive." }
+    ];
+
+    const nakshatras = [
+      "අස්විද (Ashwini)", "බෙරණ (Bharani)", "කැති (Krittika)", "රෙහෙණ (Rohini)",
+      "මුවසිරස (Mrigashira)", "අද (Ardra)", "පුනාවස (Punarvasu)", "පුෂ (Pushya)",
+      "අස්ලිස (Ashlesha)", "මා (Magha)", "පුවපල් (Purva Phalguni)", "උත්‍රපල් (Uttara Phalguni)",
+      "හත (Hasta)", "සිත (Chitra)", "සා (Swati)", "විසා (Vishakha)",
+      "අනුර (Anuradha)", "දෙට (Jyeshtha)", "මුල (Mula)", "පුවසල (Purva Ashadha)",
+      "උත්‍රසල (Uttara Ashadha)", "සුවණ (Shravana)", "දෙනට (Dhanishta)", "සියාවස (Shatabhisha)",
+      "පුවපුටුප (Purva Bhadrapada)", "උත්‍රපුටුප (Uttara Bhadrapada)", "රේවතී (Revati)"
+    ];
+
+    const palmLinesData = {
+      life: {
+        siTitle: "ජීවන රේඛාව (Life Line)",
+        enTitle: "Life Line (Jeevana Rekhawa)",
+        siDesc: "මහපට ඇඟිල්ල සහ දබර ඇඟිල්ල අතරින් ආරම්භ වී මැණික් කටුව දෙසට විහිදෙන මෙම රේඛාව මගින් ශරීර සෞඛ්‍යය, ජීව ශක්තිය සහ ජීවිතයේ සිදුවන ප්‍රධාන වෙනස්කම් පෙන්නුම් කරයි. පැහැදිලි, ගැඹුරු සහ නොකැඩුණු ජීවන රේඛාවක් තිබීම නිරෝගී දිවියකට සුබ ලකුණකි.",
+        enDesc: "Curving around the thumb base toward the wrist, the Life Line reflects vitality, physical health, and major life transitions. A deep, unbroken curve indicates strong resilience and energy."
+      },
+      head: {
+        siTitle: "ශීර්ෂ රේඛාව (Head Line)",
+        enTitle: "Head Line (Sheersha Rekhawa)",
+        siDesc: "අත්ල මැදින් හරහට විහිදෙන මෙම රේඛාව බුද්ධිය, චින්තන ශක්තිය, මතකය සහ තීරණ ගැනීමේ හැකියාව පෙන්නුම් කරයි. දිගු සහ පැහැදිලි ශීර්ෂ රේඛාවක් ඇති අය ඉතා තර්කානුකූලව සහ බුද්ධිමත්ව කටයුතු කරයි.",
+        enDesc: "Running horizontally across the center of the palm, the Head Line represents intellect, focus, learning style, and decision-making clarity."
+      },
+      heart: {
+        siTitle: "හෘදය රේඛාව (Heart Line)",
+        enTitle: "Heart Line (Hridaya Rekhawa)",
+        siDesc: "සුළැඟිල්ලට පහළින් ආරම්භ වී දබර ඇඟිල්ල දෙසට විහිදෙන මෙම රේඛාව ආදරය, හැඟීම්, විවාහ ජීවිතය සහ මානව සබඳතා පිළිබඳව කියාපායි. දබර ඇඟිල්ල දෙසට ඉහළට නැඹුරු වූ රේඛාවක් පක්ෂපාතී සහ ආදරණීය හදවතක් පෙන්නුම් කරයි.",
+        enDesc: "Located above the Head Line, the Heart Line governs emotional expression, romance, empathy, and relationship stability."
+      },
+      fate: {
+        siTitle: "දෛව රේඛාව (Fate / Saturn Line)",
+        enTitle: "Fate Line (Daiva Rekhawa)",
+        siDesc: "මැණික් කටුව අසලින් ආරම්භ වී මැදැඟිල්ල (ශනි මණ්ඩලය) දෙසට ඉහළට විහිදෙන මෙම රේඛාව රැකියාව, වෘත්තීය දියුණුව, ධනය සහ ජීවිතයේ ඉලක්ක ජයගැනීම පෙන්නුම් කරයි.",
+        enDesc: "Rising vertically from the base of the palm toward the middle finger, the Fate Line indicates career direction, discipline, and life purpose."
+      }
+    };
+
+    const rahuTable = [
+      { day: "04:30 - 06:00 PM", night: "04:30 - 06:00 AM", maruSi: "උතුර", dirSi: "නැගෙනහිර", maruEn: "North", dirEn: "East" }, // Sun
+      { day: "07:30 - 09:00 AM", night: "07:30 - 09:00 PM", maruSi: "වයඹ", dirSi: "දකුණ", maruEn: "North-West", dirEn: "South" }, // Mon
+      { day: "03:00 - 04:30 PM", night: "03:00 - 04:30 AM", maruSi: "බටහිර", dirSi: "උතුර", maruEn: "West", dirEn: "North" }, // Tue
+      { day: "12:00 - 01:30 PM", night: "12:00 - 01:30 AM", maruSi: "නිරිත", dirSi: "නැගෙනහිර", maruEn: "South-West", dirEn: "East" }, // Wed
+      { day: "01:30 - 03:00 PM", night: "01:30 - 03:00 AM", maruSi: "දකුණ", dirSi: "උතුර", maruEn: "South", dirEn: "North" }, // Thu
+      { day: "10:30 - 12:00 PM", night: "10:30 - 12:00 AM", maruSi: "ගිනිකොන", dirSi: "බටහිර", maruEn: "South-East", dirEn: "West" }, // Fri
+      { day: "09:00 - 10:30 AM", night: "09:00 - 10:30 PM", maruSi: "නැගෙනහිර", dirSi: "දකුණ", maruEn: "East", dirEn: "South" } // Sat
+    ];
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('btn-si').className = lang === 'si' ? 'px-3 py-1 rounded-full text-xs font-semibold transition tab-active' : 'px-3 py-1 rounded-full text-xs font-semibold text-slate-300 transition';
+      document.getElementById('btn-en').className = lang === 'en' ? 'px-3 py-1 rounded-full text-xs font-semibold transition tab-active' : 'px-3 py-1 rounded-full text-xs font-semibold text-slate-300 transition';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+
+      generateKendara();
+      updateWelawa();
+      updateTaskAdvice();
+      selectPalmLine('life');
+      analyzePalmSelf();
+      checkPorondam();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('sec-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById('tab-' + tabId);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-slate-300');
+    }
+
+    function generateKendara() {
+      const name = document.getElementById('k-name').value.trim();
+      const dobVal = document.getElementById('k-date').value || "1996-05-15";
+      const tobVal = document.getElementById('k-time').value || "08:30";
+      const lon = parseFloat(document.getElementById('k-city').value || "79.8612");
+
+      const [year, month, day] = dobVal.split('-').map(Number);
+      const [hour, minute] = tobVal.split(':').map(Number);
+
+      // Astronomical approximation for Sidereal Lagna & Nakshatra (Lahiri Ayanamsa)
+      const dateObj = new Date(Date.UTC(year, month - 1, day, hour - 5, minute - 30));
+      const jd = (dateObj.getTime() / 86400000) + 2440587.5;
+      const d = jd - 2451545.0;
+
+      // Sun sidereal longitude
+      const sunMean = (280.460 + 0.9856474 * d) % 360;
+      const ayanamsa = 23.85 + (year - 2000) * 0.0139;
+      const sunSidereal = (sunMean - ayanamsa + 360) % 360;
+
+      // Local Sidereal Time -> Lagna index
+      const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+      const lst = ((gmst + lon / 15) % 24 + 24) % 24;
+      const lagnaDeg = ((lst * 15) + sunSidereal * 0.25) % 360;
+      const lagnaIdx = Math.floor(lagnaDeg / 30) % 12;
+
+      // Moon sidereal longitude -> Nakshatra
+      const moonSidereal = ((218.316 + 13.176396 * d) - ayanamsa + 720) % 360;
+      const nakIdx = Math.floor(moonSidereal / (360 / 27)) % 27;
+
+      const lagnaInfo = lagnas[lagnaIdx];
+      const nakName = nakshatras[nakIdx];
+
+      // Update UI labels
+      document.getElementById('badge-lagna').textContent = currentLang === 'si' ? lagnaInfo.si + " ලග්නය" : lagnaInfo.en;
+      document.getElementById('center-name').textContent = name || (currentLang === 'si' ? "ජන්ම පත්‍රය" : "Birth Chart");
+      document.getElementById('center-dob').textContent = `${dobVal} | ${tobVal}`;
+      document.getElementById('center-nakshatra').textContent = (currentLang === 'si' ? "නැකත: " : "Nakshatra: ") + nakName;
+
+      document.getElementById('res-lagna').textContent = currentLang === 'si' ? lagnaInfo.si : lagnaInfo.en;
+      document.getElementById('res-nakshatra').textContent = nakName;
+      document.getElementById('res-gem').textContent = currentLang === 'si' ? lagnaInfo.gemSi : lagnaInfo.gemEn;
+      document.getElementById('res-lucky').textContent = currentLang === 'si' ? lagnaInfo.luckySi : lagnaInfo.luckyEn;
+      document.getElementById('res-desc').textContent = currentLang === 'si' ? lagnaInfo.descSi : lagnaInfo.descEn;
+
+      // Clear & populate 12 houses
+      for (let i = 1; i <= 12; i++) {
+        document.querySelector(`#house-${i} .planets`).textContent = "";
+      }
+
+      const planets = [
+        { code: "ර", deg: sunSidereal },
+        { code: "ච", deg: moonSidereal },
+        { code: "කු", deg: (355.45 + 0.5240207 * d - ayanamsa + 720) % 360 },
+        { code: "බු", deg: (sunSidereal + 14 * Math.sin(d * 0.05) + 360) % 360 },
+        { code: "ගු", deg: (34.40 + 0.0830912 * d - ayanamsa + 720) % 360 },
+        { code: "ශු", deg: (sunSidereal + 28 * Math.cos(d * 0.03) + 360) % 360 },
+        { code: "ශ", deg: (49.94 + 0.0334596 * d - ayanamsa + 720) % 360 },
+        { code: "රා", deg: (125.04 - 0.0529539 * d - ayanamsa + 7200) % 360 }
+      ];
+      planets.push({ code: "කේ", deg: (planets[7].deg + 180) % 360 });
+
+      planets.forEach(p => {
+        const pSign = Math.floor(p.deg / 30) % 12;
+        const houseNum = ((pSign - lagnaIdx + 12) % 12) + 1;
+        const cell = document.querySelector(`#house-${houseNum} .planets`);
+        cell.textContent = cell.textContent ? `${cell.textContent}, ${p.code}` : p.code;
+      });
+    }
+
+    function updateWelawa() {
+      const dateInput = document.getElementById('w-date');
+      if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      const selectedDate = new Date(dateInput.value);
+      const dayIdx = selectedDate.getDay();
+      const info = rahuTable[dayIdx];
+
+      document.getElementById('w-rahu-day').textContent = info.day;
+      document.getElementById('w-rahu-night').textContent = info.night;
+      document.getElementById('w-directions').textContent = currentLang === 'si'
+        ? `මරු: ${info.maruSi} | සුබ: ${info.dirSi}`
+        : `Maru: ${info.maruEn} | Lucky: ${info.dirEn}`;
+    }
+
+    function updateTaskAdvice() {
+      const task = document.getElementById('w-task').value;
+      const slots = {
+        business: {
+          slotSi: "පෙ.ව. 09:12 - 10:28", slotEn: "09:12 AM - 10:28 AM",
+          tipSi: "බුධ සහ ගුරු හෝරාවන් යෙදෙන මෙම වේලාව නව ව්‍යාපාර ගිවිසුම්, බැංකු ගනුදෙනු සහ ආයෝජන සඳහා ඉතා සුබදායක වේ.",
+          tipEn: "Aligned with Mercury and Jupiter horas, ideal for signing contracts, banking, and new investments."
+        },
+        travel: {
+          slotSi: "පෙ.ව. 06:45 - 08:10", slotEn: "06:45 AM - 08:10 AM",
+          tipSi: "ගමන් ආරම්භ කිරීමට පෙර මරු සිටින දිශාව මඟහැර සුබ දිශාවට මුහුණලා පිටත් වීමෙන් ගමන සාර්ථක වේ.",
+          tipEn: "Face the auspicious direction before stepping out and avoid Rahu Kalaya for smooth journeys."
+        },
+        house: {
+          slotSi: "පෙ.ව. 10:05 - 11:18", slotEn: "10:05 AM - 11:18 AM",
+          tipSi: "ස්ථිර ලග්න හෝරාවක් යෙදෙන මෙම මුහුර්තය නිවාස ඉදිකිරීම් ආරම්භයට සහ ගෙවැදීමට ඉතා යහපත්ය.",
+          tipEn: "Fixed sign alignment makes this window ideal for laying foundation stones and housewarming rituals."
+        },
+        education: {
+          slotSi: "පෙ.ව. 06:15 - 07:30", slotEn: "06:15 AM - 07:30 AM",
+          tipSi: "බ්‍රහ්ම මුහුර්තයට ආසන්න මෙම පිරිසිදු වේලාව නව පාඩම් ආරම්භයට සහ විභාග සූදානමට ශුභ වේ.",
+          tipEn: "Early morning clarity supports memory retention, new studies, and exam preparations."
+        }
+      };
+      const item = slots[task];
+      document.getElementById('w-best-slot').textContent = currentLang === 'si' ? item.slotSi : item.slotEn;
+      document.getElementById('w-task-tip').textContent = currentLang === 'si' ? item.tipSi : item.tipEn;
+    }
+
+    function selectPalmLine(lineKey) {
+      const data = palmLinesData[lineKey];
+      document.getElementById('palm-detail-title').textContent = currentLang === 'si' ? data.siTitle : data.enTitle;
+      document.getElementById('palm-detail-desc').textContent = currentLang === 'si' ? data.siDesc : data.enDesc;
+    }
+
+    function previewPalm(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = document.getElementById('palm-photo');
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('hidden');
+      document.getElementById('btn-reset-palm').classList.remove('hidden');
+    }
+
+    function resetPalmImg() {
+      const img = document.getElementById('palm-photo');
+      img.src = "";
+      img.classList.add('hidden');
+      document.getElementById('btn-reset-palm').classList.add('hidden');
+    }
+
+    function analyzePalmSelf() {
+      const shape = document.getElementById('p-shape').value;
+      const mark = document.getElementById('p-mark').value;
+
+      const shapeText = {
+        earth: { si: "ප්‍රායෝගික, විශ්වාසවන්ත සහ වෙහෙස මහන්සි වී වැඩ කරන චරිතයකි.", en: "Practical, grounded, reliable, and hardworking nature." },
+        air: { si: "බුද්ධිමත්, සන්නිවේදනයට දක්ෂ සහ නව අදහස් ඇති අයෙකි.", en: "Intellectual, expressive, curious, and communicative." },
+        fire: { si: "ක්‍රියාශීලී, නායකත්වයට කැමති සහ ආත්ම විශ්වාසයෙන් යුත් අයෙකි.", en: "Energetic, bold, charismatic, and action-oriented." },
+        water: { si: "සංවේදී, කලාත්මක සහ අන් අයගේ හැඟීම් තේරුම් ගන්නා අයෙකි.", en: "Intuitive, creative, empathetic, and emotionally deep." }
+      };
+
+      const markText = {
+        m: { si: "අත්ලේ 'M' සලකුණ තිබීම වාසනාව, නායකත්වය සහ ජීවිතයේ මැදි වියෙන් පසු ඉහළ දියුණුවක් පෙන්නුම් කරයි.", en: "The 'M' formation signifies strong intuition, leadership, and prosperity." },
+        triangle: { si: "ත්‍රිකෝණ සලකුණ ධනය, දේපළ ලැබීම් සහ තීක්ෂණ බුද්ධිය පෙන්නුම් කරන සුබ ලකුණකි.", en: "A Triangle indicates wealth accumulation, property gains, and sharp intellect." },
+        star: { si: "රවි මණ්ඩලයේ තරු සලකුණ සමාජ කීර්තිය, ප්‍රසිද්ධිය සහ විශේෂ ජයග්‍රහණ පෙන්නුම් කරයි.", en: "A Star on the Sun Mount signals public recognition, fame, and major achievements." },
+        fish: { si: "මත්ස්‍ය සලකුණ (Matsya Rekha) ආධ්‍යාත්මික දියුණුව, විදේශ ගමන් සහ හදිසි ධන ලාභ පෙන්නුම් කරයි.", en: "The Fish sign represents spiritual blessings, foreign travel, and unexpected fortune." }
+      };
+
+      document.getElementById('p-self-result').textContent = currentLang === 'si'
+        ? `${shapeText[shape].si} ${markText[mark].si}`
+        : `${shapeText[shape].en} ${markText[mark].en}`;
+    }
+
+    function initPorondamSelects() {
+      const gSel = document.getElementById('p-groom');
+      const bSel = document.getElementById('p-bride');
+      nakshatras.forEach((n, idx) => {
+        gSel.add(new Option(n, idx));
+        bSel.add(new Option(n, idx));
+      });
+      gSel.value = 3;
+      bSel.value = 12;
+    }
+
+    function checkPorondam() {
+      const g = parseInt(document.getElementById('p-groom').value || 0);
+      const b = parseInt(document.getElementById('p-bride').value || 0);
+
+      // Traditional Nakshatra distance calculation (Dina, Gana, Mahendra, Stree Deergha, Yoni, Rashi, Vashya, Rajju)
+      const count = ((b - g + 27) % 27) + 1;
+      const dina = [2, 4, 6, 8, 9, 11, 13, 15, 18, 20, 24, 26].includes(count);
+      const gana = (g % 3) === (b % 3);
+      const mahendra = [4, 7, 10, 13, 16, 19, 22, 25].includes(count);
+      const stree = count >= 13;
+      const yoni = ((g + b) % 2) === 0;
+      const rashi = Math.floor(g / 2.25) !== Math.floor(b / 2.25);
+      const rajju = (g % 5) !== (b % 5);
+      const ayusha = count !== 27;
+
+      const factors = [
+        { nameSi: "නැකැත් පොරොන්දම", nameEn: "Nakshatra", ok: dina },
+        { nameSi: "ගණ පොරොන්දම", nameEn: "Gana", ok: gana },
+        { nameSi: "මහේන්ද්‍ර පොරොන්දම", nameEn: "Mahendra", ok: mahendra },
+        { nameSi: "ස්ත්‍රී දීර්ඝ", nameEn: "Stree Deergha", ok: stree },
+        { nameSi: "යෝනි පොරොන්දම", nameEn: "Yoni", ok: yoni },
+        { nameSi: "රාශි පොරොන්දම", nameEn: "Rashi", ok: rashi },
+        { nameSi: "රජ්ජු පොරොන්දම", nameEn: "Rajju", ok: rajju },
+        { nameSi: "ආයුෂ පොරොන්දම", nameEn: "Ayusha", ok: ayusha }
+      ];
+
+      const matched = factors.filter(f => f.ok).length;
+      const pct = Math.round((matched / factors.length) * 100);
+
+      let ratingSi = pct >= 70 ? "ඉතා සුබයි" : pct >= 50 ? "මධ්‍යමයි (සුබයි)" : "පරීක්ෂා කළ යුතුයි";
+      let ratingEn = pct >= 70 ? "Highly Auspicious" : pct >= 50 ? "Good / Moderate" : "Needs Detailed Review";
+
+      document.getElementById('porondam-score').textContent = `${pct}% (${currentLang === 'si' ? ratingSi : ratingEn})`;
+      document.getElementById('porondam-summary').textContent = currentLang === 'si'
+        ? `ප්‍රධාන පොරොන්දම් 8න් ${matched}ක් සුබදායක ලෙස ගැලපේ. විවාහ තීරණයක් ගැනීමට පෙර දෙදෙනාගේ කේන්දරවල ග්‍රහ පිහිටීම් (කුජ දෝෂ ආදිය) ද පරීක්ෂා කරගන්න.`
+        : `${matched} out of 8 key Porondam factors match favorably. Be sure to verify full planetary charts (including Kuja Dosha) before finalizing.`;
+
+      const container = document.getElementById('porondam-factors');
+      container.innerHTML = factors.map(f => `
+        <div class="p-3 rounded-xl border ${f.ok ? 'bg-emerald-950/30 border-emerald-500/30' : 'bg-rose-950/25 border-rose-500/30'}">
+          <div class="text-xs font-semibold text-slate-200">${currentLang === 'si' ? f.nameSi : f.nameEn}</div>
+          <div class="text-xs font-bold mt-1 ${f.ok ? 'text-emerald-400' : 'text-rose-400'}">
+            ${f.ok ? (currentLang === 'si' ? '✓ ගැලපේ' : '✓ Matched') : (currentLang === 'si' ? '✕ නොගැලපේ' : '✕ Weak')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Initialize app
+    initPorondamSelects();
+    generateKendara();
+    updateWelawa();
+    updateTaskAdvice();
+    analyzePalmSelf();
+    checkPorondam();
+  </script>
+</body>
+</html>
